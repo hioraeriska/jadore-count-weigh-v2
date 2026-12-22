@@ -11,8 +11,26 @@ LINES = [
 ]
 
 
+def validate_lines(lines):
+    """Check the recipe stays complete and compact before writing it.
+
+    Every section (base, heart, top) must be present, no line may be
+    blank, and the whole entry must stay under a kilobyte so it reads
+    as one short recipe card rather than a long essay.
+    """
+    if not lines or any(not line.strip() for line in lines):
+        raise ValueError("recipe lines must all be non-empty")
+    text = "\n".join(lines)
+    for section in ("Base", "Heart", "Top"):
+        if section not in text:
+            raise ValueError(f"missing {section} section")
+    if len(text.encode("utf-8")) >= 1024:
+        raise ValueError("recipe text too long")
+    return lines
+
+
 def recipe_text():
-    return "\n".join(LINES) + "\n"
+    return "\n".join(validate_lines(LINES)) + "\n"
 
 
 def main():
